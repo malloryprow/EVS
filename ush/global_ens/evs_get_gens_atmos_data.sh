@@ -391,8 +391,8 @@ fi
 if [ $modnam = ecme ] ; then
   echo "getting ECMWF ensemble member files ...."
   export outdata=$COMOUTecme
-  for ihour in 00 12 ; do
-    $USHevs/global_ens/evs_process_atmos_ecme.sh ${vday}${ihour} ${ihour} 
+  for ihour in $gens_ihour ; do
+    $USHevs/global_ens/evs_process_atmos_ecme.sh ${vday}${ihour} ${ihour} ${fhr_beg} ${fhr_end}
   done 
 fi
 

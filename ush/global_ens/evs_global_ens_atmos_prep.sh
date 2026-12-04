@@ -335,27 +335,27 @@ for model in gefs cmce ecme ; do
 
   elif [ $model = ecme ] ; then
     if [ $get_ecme = yes ] ; then
-      #*******************************************
-      # Build sub-task scripts for ECME atmosphere
-      #*******************************************
-      >get_data_${model}_atmos.sh
-      # Check for restart: if this task has been completed in the previous run, then skip it
-      if [ ! -e $COMOUTcompleted/get_data_${model}_atmos.completed ] ; then
-        echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh $model" >> get_data_${model}_atmos.sh 
-	
-        # Indicate this task is completed for restart
-	echo ">$WORK/completed/get_data_${model}_atmos.completed" >> get_data_${model}_atmos.sh
-	echo "echo "get_data_${model}_atmos task is completed" >> $WORK/completed/get_data_${model}_atmos.completed" >> get_data_${model}_atmos.sh
-	echo "if [ $SENDCOM = YES ] ; then" >> get_data_${model}_atmos.sh
-	echo "  cp -f $WORK/completed/get_data_${model}_atmos.completed $COMOUTcompleted" >> get_data_${model}_atmos.sh
-	echo "fi" >> get_data_${model}_atmos.sh
-
-	#*****************************************************
-	# get_ecme_apcp06h is already included in this process
-	#*****************************************************
-	chmod +x get_data_${model}_atmos.sh
-	echo "${DATA}/get_data_${model}_atmos.sh" >> run_get_all_gens_atmos_poe.sh
-      fi
+      for ihour in 00 12 ; do
+        for range_spec in "range1:0:48" "range2:60:96" "range3:108:144" "range4:156:192" \
+                          "range5:204:240" "range6:252:288" "range7:300:336" "range8:348:360" ; do
+          fhr_range=${range_spec%%:*}
+          rest=${range_spec#*:}
+          fhr_beg=${rest%%:*}
+          fhr_end=${rest#*:}
+          > get_data_${model}_atmos_${ihour}_${fhr_range}.sh
+          if [ ! -e $COMOUTcompleted/get_data_ecme_${ihour}_${fhr_range}.completed ] ; then
+            echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh $model $ihour $fhr_beg $fhr_end" >> get_data_${model}_${ihour}_${fhr_range}.sh
+            # Indicate this task is completed for restart
+            echo ">$WORK/completed/get_data_ecme_${ihour}_${fhr_range}.completed" >> get_data_${model}_${ihour}_${fhr_range}.sh
+            echo "echo "get_data_${model}_${ihour}_${fhr_range} task is completed" >> $WORK/completed/get_data_ecme_${ihour}_${fhr_range}.completed" >> get_data_${model}_${ihour}_${fhr_range}.sh
+            echo "if [ $SENDCOM = YES ] ; then" >> get_data_${model}_${ihour}_${fhr_range}.sh
+            echo " cp -f $WORK/completed/get_data_ecme_${ihour}_${fhr_range}.completed $COMOUTcompleted" >> get_data_${model}_${ihour}_${fhr_range}.sh
+            echo "fi" >> get_data_${model}_${ihour}_${fhr_range}.sh
+            chmod +x get_data_${model}_${ihour}_${fhr_range}.sh
+            echo "${DATA}/get_data_${model}_${ihour}_${fhr_range}.sh" >> run_get_all_gens_atmos_poe.sh
+          fi
+        done
+      done
     fi
 
     if [ $get_ecme_apcp24h = yes ] ; then
@@ -414,7 +414,7 @@ if [ $run_mpi = yes ] ; then
 
   if [ -s run_get_all_gens_atmos_poe.sh ] ; then
     chmod +x run_get_all_gens_atmos_poe.sh 
-    mpiexec -n 84 -ppn 84 --cpu-bind verbose,core cfp ${DATA}/run_get_all_gens_atmos_poe.sh
+    mpiexec -n 98 -ppn 98 --cpu-bind verbose,core cfp ${DATA}/run_get_all_gens_atmos_poe.sh
     export err=$?; err_chk
   fi
  
