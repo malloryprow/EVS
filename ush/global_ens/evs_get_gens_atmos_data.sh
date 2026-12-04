@@ -137,7 +137,7 @@ if [ $modnam = cmcanl ]; then
       else
         $WGRIB2 $cmcanl | grep --file=${pat} | grep "anl:ENS=low-res" | $WGRIB2 -i $cmcanl -grib $WORKtask/grabcmcanl.${ihour}
         $WGRIB2 $WORKtask/grabcmcanl.${ihour} -set_grib_type same -new_grid_winds earth -new_grid ncep grid 003 $WORKtask/cmcanl.t${ihour}z.grid3.f000.grib2 
-        if [ $SENDCOM =" YES" ] ; then
+        if [ $SENDCOM = "YES" ] ; then
           if [ -s $WORKtask/cmcanl.t${ihour}z.grid3.f000.grib2 ]; then	
             cp -v $WORKtask/cmcanl.t${ihour}z.grid3.f000.grib2 $COMOUTcmce/cmcanl.t${ihour}z.grid3.f000.grib2
           fi
