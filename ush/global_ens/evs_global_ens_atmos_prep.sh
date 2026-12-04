@@ -86,6 +86,7 @@ for model in gefs cmce ecme ; do
 	# Check for restart: if this task has been completed in the previous run, then skip it
 	if [ ! -e $COMOUTcompleted/get_data_${model}_${ihour}_${fhr_range}.completed ] ; then
           echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh $model $ihour $fhr_beg $fhr_end" >> get_data_${model}_${ihour}_${fhr_range}.sh
+          echo "export err=\$?; err_chk"  >> get_data_${model}_${ihour}_${fhr_range}.sh
 
           # Indicate this task is completed for restart
 	  echo ">$WORK/completed/get_data_${model}_${ihour}_${fhr_range}.completed" >> get_data_${model}_${ihour}_${fhr_range}.sh 
@@ -110,6 +111,7 @@ for model in gefs cmce ecme ; do
         # Check for restart: if this task has been completed in the previous run, then skip it
 	if [ ! -e $COMOUTcompleted/get_data_${model}_${ihour}_apcp06h.completed ] ; then
           echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ${model}_apcp06h $ihour 0 384" >> get_data_${model}_${ihour}_apcp06h.sh
+          echo "export err=\$?; err_chk"  >> get_data_${model}_${ihour}_apcp06h.sh
 
 	  # Indicate this task is completed for restart
 	  echo ">$WORK/completed/get_data_${model}_${ihour}_apcp06h.completed" >> get_data_${model}_${ihour}_apcp06h.sh
@@ -133,6 +135,7 @@ for model in gefs cmce ecme ; do
         # Check for restart: if this task has been completed in the previous run, then skip it
 	if [ ! -e $COMOUTcompleted/get_data_${model}_${ihour}_apcp24h.completed ] ; then
           echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ${model}_apcp24h $ihour 0 384" >> get_data_${model}_${ihour}_apcp24h.sh
+          echo "export err=\$?; err_chk"  >> get_data_${model}_${ihour}_apcp24h.sh
 
           # Indicate this task is completed for restart
 	  echo ">$WORK/completed/get_data_${model}_${ihour}_apcp24h.completed" >> get_data_${model}_${ihour}_apcp24h.sh
@@ -156,6 +159,7 @@ for model in gefs cmce ecme ; do
         # Check for restart: if this task has been completed in the previous run, then skip it
 	if [ ! -e $COMOUTcompleted/get_data_${model}_${ihour}_snow24h.completed ] ; then
 	  echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ${model}_snow24h $ihour 0 384" >> get_data_${model}_${ihour}_snow24h.sh
+          echo "export err=\$?; err_chk" >> get_data_${model}_${ihour}_snow24h.sh
 
           # Indicate this task is completed for restart
 	  echo ">$WORK/completed/get_data_${model}_${ihour}_snow24h.completed" >> get_data_${model}_${ihour}_snow24h.sh
@@ -178,6 +182,7 @@ for model in gefs cmce ecme ; do
       # Check for restart: if this task has been completed in the previous run, then skip it
       if [ ! -e $COMOUTcompleted/get_data_${model}_icec.completed ] ; then
         echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_icec24h" >> get_data_${model}_icec.sh
+        echo "export err=\$?; err_chk" >> get_data_${model}_icec.sh
 
         # Indicate this task is completed for restart
 	echo ">$WORK/completed/get_data_${model}_icec.completed" >> get_data_${model}_icec.sh
@@ -199,6 +204,7 @@ for model in gefs cmce ecme ; do
       # Check for restart: if this task has been completed in the previous run, then skip it
       if [ ! -e $COMOUTcompleted/get_data_${model}_sst24h.completed ] ; then
         echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_sst24h" >> get_data_${model}_sst24h.sh
+        echo "export err=\$?; err_chk" >> get_data_${model}_sst24h.sh
 
         # Indicate this task is completed for restart
 	echo ">$WORK/completed/get_data_${model}_sst24h.completed" >> get_data_${model}_sst24h.sh
@@ -249,6 +255,7 @@ for model in gefs cmce ecme ; do
 	# Check for restart: if this task has been completed in the previous run, then skip it
 	if [ ! -e $COMOUTcompleted/get_data_${model}_${ihour}_${fhr_range}.completed ] ; then
           echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh $model $ihour $fhr_beg $fhr_end" >> get_data_${model}_${ihour}_${fhr_range}.sh
+          echo "export err=\$?; err_chk" >> get_data_${model}_${ihour}_${fhr_range}.sh
 
           # Indicate this task is completed for restart
 	  echo ">$WORK/completed/get_data_${model}_${ihour}_${fhr_range}.completed" >> get_data_${model}_${ihour}_${fhr_range}.sh
@@ -273,6 +280,7 @@ for model in gefs cmce ecme ; do
 	# Check for restart: if this task has been completed in the previous run, then skip it
 	if [ ! -e $COMOUTcompleted/get_data_${model}_${ihour}_apcp06h.completed ] ; then
           echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ${model}_apcp06h $ihour 0 384" >> get_data_${model}_${ihour}_apcp06h.sh
+          echo "export err=\$?; err_chk" >> get_data_${model}_${ihour}_apcp06h.sh
 
           # Indicate this task is completed for restart
 	  echo ">$WORK/completed/get_data_${model}_${ihour}_apcp06h.completed" >> get_data_${model}_${ihour}_apcp06h.sh
@@ -296,6 +304,7 @@ for model in gefs cmce ecme ; do
         # Check for restart: if this task has been completed in the previous run, then skip it
 	if [ ! -e $COMOUTcompleted/get_data_${model}_${ihour}_apcp24h.completed ] ; then
 	  echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ${model}_apcp24h $ihour 0 384" >> get_data_${model}_${ihour}_apcp24h.sh
+          echo "export err=\$?; err_chk" >> get_data_${model}_${ihour}_apcp24h.sh
 
           # Indicate this task is completed for restart
 	  echo ">$WORK/completed/get_data_${model}_${ihour}_apcp24h.completed" >> get_data_${model}_${ihour}_apcp24h.sh
@@ -319,6 +328,7 @@ for model in gefs cmce ecme ; do
 	# Check for restart: if this task has been completed in the previous run, then skip it
 	if [ ! -e $COMOUTcompleted/get_data_${model}_${ihour}_snow24h.completed ] ; then
           echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ${model}_snow24h $ihour 0 384" >> get_data_${model}_${ihour}_snow24h.sh
+          echo "export err=\$?; err_chk" >> get_data_${model}_${ihour}_snow24h.sh
 
           # Indicate this task is completed for restart
 	  echo ">$WORK/completed/get_data_${model}_${ihour}_snow24h.completed" >> get_data_${model}_${ihour}_snow24h.sh
@@ -342,9 +352,11 @@ for model in gefs cmce ecme ; do
           rest=${range_spec#*:}
           fhr_beg=${rest%%:*}
           fhr_end=${rest#*:}
-          > get_data_${model}_atmos_${ihour}_${fhr_range}.sh
+          > get_data_${model}_${ihour}_${fhr_range}.sh
           if [ ! -e $COMOUTcompleted/get_data_ecme_${ihour}_${fhr_range}.completed ] ; then
             echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh $model $ihour $fhr_beg $fhr_end" >> get_data_${model}_${ihour}_${fhr_range}.sh
+            echo "export err=\$?; err_chk" >> get_data_${model}_${ihour}_${fhr_range}.sh
+
             # Indicate this task is completed for restart
             echo ">$WORK/completed/get_data_ecme_${ihour}_${fhr_range}.completed" >> get_data_${model}_${ihour}_${fhr_range}.sh
             echo "echo "get_data_${model}_${ihour}_${fhr_range} task is completed" >> $WORK/completed/get_data_ecme_${ihour}_${fhr_range}.completed" >> get_data_${model}_${ihour}_${fhr_range}.sh
@@ -365,7 +377,8 @@ for model in gefs cmce ecme ; do
       >get_data_${model}_apcp24h.sh
       # Check for restart: if this task has been completed in the previous run, then skip it
       if [ ! -e $COMOUTcompleted/get_data_${model}_apcp24h.completed ] ; then
-        echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ${model}_apcp24h" >> get_data_${model}_apcp24h.sh     
+        echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ${model}_apcp24h" >> get_data_${model}_apcp24h.sh
+        echo "export err=\$?; err_chk" >> get_data_${model}_apcp24h.sh
 
         # Indicate this task is completed for restart
 	echo ">$WORK/completed/get_data_${model}_apcp24h.completed" >> get_data_${model}_apcp24h.sh
@@ -387,6 +400,7 @@ for model in gefs cmce ecme ; do
       # Check for restart: if this task has been completed in the previous run, then skip it
       if [ ! -e $COMOUTcompleted/get_data_${model}_snow24h.completed ] ; then
         echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ${model}_snow24h" >> get_data_${model}_snow24h.sh
+        echo "export err=\$?; err_chk" >> get_data_${model}_snow24h.sh
 
         # Indicate this task is completed for restart
 	echo ">$WORK/completed/get_data_${model}_snow24h.completed" >> get_data_${model}_snow24h.sh
