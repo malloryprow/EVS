@@ -52,6 +52,9 @@ for lead in ${leads}; do
                     		cp -v $tmp_rtofs_file $output_rtofs_file
 			fi
                 fi
+                if [[ ! -v weight_ref_file ]]; then
+                    weight_ref_file=$output_rtofs_file
+                fi
             else
                 echo "WARNING: ${input_rtofs_file} does not exist. The missing file is ${input_rtofs_file}. METplus will not run."
                 if [ $SENDMAIL = YES ] ; then
@@ -64,7 +67,9 @@ for lead in ${leads}; do
    	else
 	    echo "RESTART: $output_rtofs_file exists; Copying to $tmp_rtofs_file"
 	    cp -v $output_rtofs_file $tmp_rtofs_file
-
+            if [[ ! -v weight_ref_file ]]; then
+                    weight_ref_file=$output_rtofs_file
+            fi
         fi
     done
     # glo_3dz daily files
@@ -96,71 +101,114 @@ for lead in ${leads}; do
     done
 done
 
+
+##########################
+#  generate bilinear interpolation weights for OBTYPE
+##########################
+for rcase in ghrsst smos smap aviso osisaf ndbc argo; do
+    export OBTYPE=$rcase
+    rtofs_grid_file=$FIXevs/cdo_grids/rtofs_${OBTYPE}.grid
+    tmp_weights_file=$DATA/$RUN.$INITDATE/$OBTYPE/weights_${OBTYPE}.nc
+    output_weights_file=$COMOUTprep/$RUN.$INITDATE/$OBTYPE/weights_${rcase}.nc
+    if [ ! -d $COMOUTprep/$RUN.$INITDATE/$OBTYPE ]; then
+        mkdir -p $COMOUTprep/$RUN.$INITDATE/$OBTYPE
+    fi
+    mkdir -p $DATA/$RUN.$INITDATE/$OBTYPE
+    if [ ! -s $output_weights_file ]; then
+        cdo -P 1 genbil,$rtofs_grid_file $weight_ref_file $tmp_weights_file
+        export err=$?; err_chk
+        if [ $SENDCOM = YES ]; then
+            if [ -s $tmp_weights_file ]; then
+                cp -v $tmp_weights_file $output_weights_file
+            fi
+        fi
+    else
+        echo "RESTART: $output_weights_file exists; Copying to $tmp_weights_file"
+    fi
+done
+
 ##########################
 #  convert RTOFS forecast data into lat-lon grids for each OBTYPE;
 #  OBTYPE is the validation source: ghrsst, smos, smap etc.
 ##########################
 for rcase in ghrsst smos smap aviso osisaf ndbc argo; do
-	export OBTYPE=$rcase
-	for lead in ${leads}; do
-		if [ $lead = n024 ]; then
-			fhr=000
-		else
-			fhr=$(echo $lead | cut -c 2-4)
-		fi
-		if [ ! -d $COMOUTprep/$RUN.$INITDATE/$OBTYPE ]; then
-			mkdir -p $COMOUTprep/$RUN.$INITDATE/$OBTYPE
-        	fi
-        	mkdir -p $DATA/$RUN.$INITDATE/$OBTYPE
-        	for ftype in prog diag ice; do
-			rtofs_grid_file=$FIXevs/cdo_grids/rtofs_$OBTYPE.grid
-			rtofs_native_filename=$COMOUTprep/$RUN.$INITDATE/rtofs_glo_2ds_${lead}_${ftype}.nc
-			tmp_rtofs_latlon_filename=$DATA/$RUN.$INITDATE/$OBTYPE/rtofs_glo_2ds_f${fhr}_${ftype}.$OBTYPE.nc
-			output_rtofs_latlon_filename=$COMOUTprep/$RUN.$INITDATE/$OBTYPE/rtofs_glo_2ds_f${fhr}_${ftype}.$OBTYPE.nc
-			if [ ! -s $output_rtofs_latlon_filename ]; then
-                		if [ -s $rtofs_native_filename ]; then
-                    			cdo remapbil,$rtofs_grid_file $rtofs_native_filename $tmp_rtofs_latlon_filename
-                    			export err=$?; err_chk
-                    			if [ $SENDCOM = "YES" ]; then
-                        			if [ -s $tmp_rtofs_latlon_filename ]; then
-			    				cp -v $tmp_rtofs_latlon_filename $output_rtofs_latlon_filename
-						fi
-                    			fi
-                		else
-                    			echo "WARNING: ${rtofs_native_filename} does not exist; cannot create ${tmp_rtofs_latlon_filename}"
-                		fi
-			else
-				echo "RESTART: $output_rtofs_latlon_filename exists; Copying to $tmp_rtofs_latlon_filename"
-				cp -v $output_rtofs_latlon_filename $tmp_rtofs_latlon_filename
+    export OBTYPE=$rcase
+    weights_file=$COMOUTprep/$RUN.$INITDATE/$OBTYPE/weights_${OBTYPE}.nc
+    rtofs_grid_file=$FIXevs/cdo_grids/rtofs_$OBTYPE.grid
+    for lead in ${leads}; do
+        if [ $lead = n024 ]; then
+	    fhr=000
+	else
+	    fhr=$(echo $lead | cut -c 2-4)
+	fi
+	if [ ! -d $COMOUTprep/$RUN.$INITDATE/$OBTYPE ]; then
+	    mkdir -p $COMOUTprep/$RUN.$INITDATE/$OBTYPE
+        fi
+        mkdir -p $DATA/$RUN.$INITDATE/$OBTYPE
+        if [ $OBTYPE = 'argo' ] ; then
+            ftypes="prog diag ice t s"
+        else
+            ftypes="prog diag ice"
+        fi
+        for ftype in ${ftypes}; do
+            if [[ "$ftype" == "t" || "$ftype" == "s" ]]; then
+                jobname=rtofs_glo_3dz_f${fhr}_daily_3z${ftype}io.$OBTYPE
+                rtofs_native_filename=$COMOUTprep/$RUN.$INITDATE/rtofs_glo_3dz_${lead}_daily_3z${ftype}io.nc
+                tmp_rtofs_latlon_filename=$DATA/$RUN.$INITDATE/$OBTYPE/$jobname/$jobname.nc
+                output_rtofs_latlon_filename=$COMOUTprep/$RUN.$INITDATE/$OBTYPE/$jobname.nc
+            else
+                jobname=rtofs_glo_2ds_f${fhr}_${ftype}.$OBTYPE
+                rtofs_native_filename=$COMOUTprep/$RUN.$INITDATE/rtofs_glo_2ds_${lead}_${ftype}.nc
+		tmp_rtofs_latlon_filename=$DATA/$RUN.$INITDATE/$OBTYPE/$jobname/$jobname.nc
+		output_rtofs_latlon_filename=$COMOUTprep/$RUN.$INITDATE/$OBTYPE/$jobname.nc
+            fi
+            mkdir -p $DATA/$RUN.$INITDATE/$OBTYPE/$jobname
+            # Write scripts for MPMD
+            if [ ! -s $output_rtofs_latlon_filename ]; then
+                if [ -s $rtofs_native_filename ]; then
+                    echo "cdo remap,$rtofs_grid_file,$weights_file $rtofs_native_filename $tmp_rtofs_latlon_filename" >> $DATA/job_$jobname.sh
+                    echo "export err=\$?; err_chk" >> $DATA/job_$jobname.sh
+                    if [ $SENDCOM = "YES" ]; then
+                        echo "if [ -s $tmp_rtofs_latlon_filename ]; then" >> $DATA/job_$jobname.sh
+                        echo "    cp -v $tmp_rtofs_latlon_filename $output_rtofs_latlon_filename" >> $DATA/job_$jobname.sh
+                        echo "fi" >> $DATA/job_$jobname.sh
+                    fi
+                    chmod +x job_$jobname.sh
+                    if [[ "$ftype" == "t" || "$ftype" == "s" ]]; then
+                        echo "$DATA/job_$jobname.sh" >> $DATA/run_get_all_3d.sh
+                    else
+                        echo "$DATA/job_$jobname.sh" >> $DATA/run_get_all_2d.sh
+                    fi
+                else
+                    echo "WARNING: ${rtofs_native_filename} does not exist; cannot create ${tmp_rtofs_latlon_filename}"
+                fi
+            else
+                echo "RESTART: $output_rtofs_latlon_filename exists; Copying to $tmp_rtofs_latlon_filename"
+                cp -v $output_rtofs_latlon_filename $tmp_rtofs_latlon_filename
+            fi
+        done
+    done
+done
 
-            		fi
-        	done
-        	if [ $OBTYPE = 'argo' ] ; then
-			for ftype in t s; do
-                		rtofs_grid_file=$FIXevs/cdo_grids/rtofs_$OBTYPE.grid
-                		rtofs_native_filename=$COMOUTprep/$RUN.$INITDATE/rtofs_glo_3dz_${lead}_daily_3z${ftype}io.nc
-                		tmp_rtofs_latlon_filename=$DATA/$RUN.$INITDATE/$OBTYPE/rtofs_glo_3dz_f${fhr}_daily_3z${ftype}io.$OBTYPE.nc
-                		output_rtofs_latlon_filename=$COMOUTprep/$RUN.$INITDATE/$OBTYPE/rtofs_glo_3dz_f${fhr}_daily_3z${ftype}io.$OBTYPE.nc
-                		if [ ! -s $output_rtofs_latlon_filename ]; then
-                    			if [ -s $rtofs_native_filename ]; then
-                        			cdo remapbil,$rtofs_grid_file $rtofs_native_filename $tmp_rtofs_latlon_filename
-                        			export err=$?; err_chk
-                        			if [ $SENDCOM = "YES" ]; then
-                            				if [ -s $tmp_rtofs_latlon_filename ]; then
-								cp -v $tmp_rtofs_latlon_filename $output_rtofs_latlon_filename
-			    				fi
-                        			fi
-                    			else
-                        			echo "WARNING: ${rtofs_native_filename} does not exist; cannot create ${tmp_rtofs_latlon_filename}"
-                    			fi
-				else
-					echo "RESTART: $output_rtofs_latlon_filename exists; Copying to $tmp_rtofs_latlon_filename"
-					cp -v $output_rtofs_latlon_filename $tmp_rtofs_latlon_filename
-
-                		fi
-            		done
-        	fi
-	done
+run_mpi=${run_mpi:-yes}
+for run_script in run_get_all_2d run_get_all_3d; do
+    if [ -e $DATA/${run_script}.sh ]; then
+        chmod +x $DATA/${run_script}.sh
+        nproc=$(wc -l < $DATA/${run_script}.sh)
+        if [ $nproc -ge 128 ]; then
+            nproc=128
+        fi
+        if [ $run_script = run_get_all_3d ]; then
+            nproc=9
+        fi
+        if [ $run_mpi = yes ] ; then
+            mpiexec -n $nproc -ppn $nproc --cpu-bind verbose,core cfp $DATA/${run_script}.sh
+            export err=$?; err_chk
+        else
+            $DATA/${run_script}.sh
+            export err=$?; err_chk
+        fi
+    fi
 done
 
 ##########################

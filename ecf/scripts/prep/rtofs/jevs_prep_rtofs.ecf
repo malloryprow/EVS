@@ -3,8 +3,8 @@
 #PBS -S /bin/bash
 #PBS -q %QUEUE%
 #PBS -A %PROJ%-%PROJENVIR%
-#PBS -l walltime=04:25:00
-#PBS -l place=shared,select=1:ncpus=1:mem=200GB
+#PBS -l walltime=00:30:00
+#PBS -l place=exclhost,select=1:ncpus=128:mem=500GB
 #PBS -l debug=true
 
 export model=evs
@@ -15,6 +15,7 @@ export model=evs
 # Load modules
 ############################################################
 set -x
+export OMP_NUM_THREADS=1
 export COMPONENT=rtofs
 export STEP=prep
 

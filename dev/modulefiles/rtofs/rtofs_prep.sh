@@ -12,7 +12,8 @@ module load prod_util/${prod_util_ver}
 module load cdo/${cdo_ver}
 module load met/${met_ver}
 module load metplus/${metplus_ver}
-
+module load cray-pals/${craypals_ver}
+module load cfp/${cfp_ver}
 module list
 
 set -x
